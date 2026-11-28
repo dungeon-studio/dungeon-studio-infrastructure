@@ -11,19 +11,20 @@ Proposed
 
 [alunduil-infrastructure's ADR 0008][0008] gates every merge on
 code-owner review. The admin and Renovate bypass that review, required
-checks bind everyone, and GitHub's automatic merging stays off. ADR 0008
-was written for personal repositories that merge to one branch.
-dungeon-studio's repositories belong to an organization, which adds
-members and merge queues. They follow Git flow, which adds `main` and
-`release/**`.
+checks bind everyone, and GitHub's automatic merging stays off.
+
+An organization owns dungeon-studio's repositories, so they have members
+and can use a merge queue, which GitHub offers only to
+organization-owned repositories. They follow Git flow, so pull requests
+merge into `main` and `release/**` as well as `develop`.
 
 ## Decision
 
 We will follow ADR 0008 in every dungeon-studio repository, with these
 differences:
 
-- CODEOWNERS names @alunduil. The organization has no teams, and
-  alunduil holds every write.
+- CODEOWNERS names `@alunduil`. The organization has no teams, and
+  alunduil is the only one with write access.
 - neoproxy and velveteer are organization members with read access. They
   contribute from forks, on ADR 0008's terms for fork contributors.
 - Code-owner review gates `develop`, `main` and `release/**`, so a
@@ -37,8 +38,8 @@ differences:
 - genshin.dungeon.studio merges `develop` through a merge queue, because
   two pull requests that each pass alone can break `develop` together
   (genshin.dungeon.studio#1302). Automatic merging is how pull requests
-  enter the queue, so that repository keeps it on. Renovate adds its
-  pull requests to the queue rather than merging around it.
+  enter the queue, so genshin.dungeon.studio keeps it on. Renovate adds
+  its pull requests to the queue rather than merging around it.
 - genshin.dungeon.studio's `code_scanning` and `code_quality` rules block
   merges that add new findings. Like every required check, they bind
   Renovate too.
@@ -49,7 +50,7 @@ Every pull request from a member or outside contributor waits for
 alunduil's approval.
 
 genshin.dungeon.studio has no CODEOWNERS file, so its code-owner rule
-gates nothing. Whether Renovate's bypass survives the queue once a code
-owner is required is untested (#291).
+gates nothing. #291 tests whether Renovate's bypass still applies to
+pull requests in the queue once a code owner is required.
 
 [0008]: https://github.com/alunduil/alunduil-infrastructure/pull/1433
