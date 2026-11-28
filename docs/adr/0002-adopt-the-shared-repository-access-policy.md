@@ -10,13 +10,13 @@ Proposed
 ## Context
 
 [alunduil-infrastructure's ADR 0008][0008] gates every merge on
-code-owner review. The admin and Renovate bypass that review, required
-checks bind everyone, and GitHub's automatic merging stays off.
+code-owner review. The admin and Renovate bypass that review. Required
+checks bind everyone. GitHub's automatic merging stays off.
 
-An organization owns dungeon-studio's repositories, so they have members
-and can use a merge queue, which GitHub offers only to
-organization-owned repositories. They follow Git flow, so pull requests
-merge into `main` and `release/**` as well as `develop`.
+An organization owns dungeon-studio's repositories, so they have
+members. GitHub offers merge queues only to organization-owned
+repositories. The repositories follow Git flow, so pull requests merge
+into `main` and `release/**` as well as `develop`.
 
 ## Decision
 
