@@ -46,8 +46,9 @@ differences:
 
 ## Consequences
 
-Every pull request from a member or outside contributor waits for
-alunduil's approval.
+A pull request from a member or outside contributor waits for a code
+owner's approval. Anyone with write access can then merge it. Today
+alunduil is the only code owner and the only one with write access.
 
 genshin.dungeon.studio has no CODEOWNERS file, so its code-owner rule
 gates nothing. #291 tests whether Renovate's bypass still applies to
