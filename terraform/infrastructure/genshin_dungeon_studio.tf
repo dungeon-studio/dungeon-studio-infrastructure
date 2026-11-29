@@ -82,9 +82,9 @@ moved {
 
 # Both rulesets below match what GitHub holds, so importing changes nothing.
 #
-# Any update to this ruleset drops its code_quality rule and its pull request
-# rule's require_extra_approval_for_unattributed_changes, which the provider
-# can't express (integrations/terraform-provider-github#3664).
+# Any update to "Protect develop branch" drops its code_quality rule and its
+# pull request rule's require_extra_approval_for_unattributed_changes, which
+# the provider can't express (integrations/terraform-provider-github#3664).
 resource "github_repository_ruleset" "genshin_protect_develop" {
   name        = "Protect develop branch"
   repository  = local.genshin_repository
