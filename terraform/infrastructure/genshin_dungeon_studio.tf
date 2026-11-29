@@ -80,7 +80,7 @@ moved {
   to   = module.genshin_dungeon_studio.github_repository_ruleset.checks["develop"]
 }
 
-# Declared as GitHub holds them, so importing changes nothing.
+# Both rulesets below match what GitHub holds, so importing changes nothing.
 #
 # Any update to this ruleset drops its code_quality rule and its pull request
 # rule's require_extra_approval_for_unattributed_changes, which the provider
