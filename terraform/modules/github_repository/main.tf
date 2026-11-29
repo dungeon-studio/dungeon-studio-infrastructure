@@ -231,7 +231,7 @@ locals {
       develop = {
         refs          = local.develop_refs
         checks        = local.required_checks
-        strict        = coalesce(try(var.required_status_checks.strict, null), !var.renovate_automerge)
+        strict        = try(var.required_status_checks.strict, false)
         code_scanning = local.code_scanning
       }
       release = {
