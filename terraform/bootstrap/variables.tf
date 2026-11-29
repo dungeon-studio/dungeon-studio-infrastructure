@@ -31,25 +31,11 @@ variable "cloudflare_bootstrap_token" {
     Export it as TF_VAR_cloudflare_bootstrap_token: a token pasted at this
     prompt can arrive corrupted.
 
-    At https://dash.cloudflare.com/profile/api-tokens edit
-    dungeon-studio-bootstrap, set Token expiration to start today and end
-    tomorrow, then roll it.
+    1. Open https://dash.cloudflare.com/profile/api-tokens
+    2. Edit dungeon-studio-bootstrap; set Token expiration to start today
+       and end tomorrow.
+    3. Roll it and copy the token.
 
-    If it does not exist, choose Create token there, under My Profile: the
-    account's Account API tokens page makes tokens that cannot mint other
-    tokens. Name it dungeon-studio-bootstrap, set the same expiration, and
-    grant:
-
-    Account policy, Include | dungeon-studio:
-
-      Account & Billing | API Tokens              | Edit
-      Email & Messaging | Email Routing Addresses | Edit
-
-    Add new policy, a zone policy over all zones from dungeon-studio:
-
-      DNS & Zones | Zone | Edit
-      DNS & Zones | DNS  | Edit
-
-    Full steps: docs/how-to/create-cloudflare-bootstrap-token.md
+    First run: docs/how-to/create-cloudflare-bootstrap-token.md
   EOT
 }

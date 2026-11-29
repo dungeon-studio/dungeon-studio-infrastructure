@@ -14,7 +14,7 @@ You need Super Administrator on the `dungeon-studio` Cloudflare account.
 
 ## Create the token
 
-Create the token once. Later runs roll it instead.
+Do this once.
 
 1. At <https://dash.cloudflare.com/profile/api-tokens>, under **My Profile**,
    choose **Create token** and name it `dungeon-studio-bootstrap`. A token
@@ -37,8 +37,7 @@ Create the token once. Later runs roll it instead.
    | DNS & Zones | `Zone`     | Edit   |
    | DNS & Zones | `DNS`      | Edit   |
 
-4. Set **Token expiration** as in [Run bootstrap](#run-bootstrap), then create
-   the token and continue from its step 3.
+4. Create the token. Discard the value it shows; each run rolls a new one.
 
 ## Run bootstrap
 
