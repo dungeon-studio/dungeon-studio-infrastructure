@@ -27,9 +27,9 @@ regardless of Terraform.
 
 Renovate opens dependency updates in every repository, so it pushes
 branches everywhere. On repositories that set `renovate_automerge`, the
-`admin-only` ruleset also lets it merge. A selection would still list every
-repository, so it would add a manual step per new repository and remove no
-access.
+`review` ruleset's bypass also lets it merge its own pull requests. A
+selection would still list every repository, so it would add a manual step
+per new repository and remove no access.
 
 ### claude: every repository but genshin.dungeon.studio
 
@@ -37,9 +37,9 @@ Claude sessions push branches and open pull requests through this App.
 The App also acts on `@claude` mentions in comments. Whether it checks
 the commenter's access is unverified (#261).
 
-genshin.dungeon.studio is left out because its `develop` sits outside
-`admin-only`. There, the App could merge any pull request whose checks
-pass.
+genshin.dungeon.studio is left out because it has no CODEOWNERS file, so
+its `review` ruleset requires no approval. There, the App could merge any
+pull request whose checks pass.
 
 The selection lists every other repository, so add each new repository
 to it by hand. Archived repositories are read-only whatever the installation says.

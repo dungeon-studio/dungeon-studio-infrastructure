@@ -27,24 +27,16 @@ variable "cloudflare_bootstrap_token" {
   type        = string
   sensitive   = true
   description = <<-EOT
-    Bootstrap Cloudflare token, created by hand and revoked after apply.
+    Bootstrap Cloudflare token, rolled by hand for each run.
     Export it as TF_VAR_cloudflare_bootstrap_token: a token pasted at this
     prompt can arrive corrupted.
 
-    Create it under My Profile, not the account's Account API tokens page,
-    whose tokens cannot mint other tokens. At
-    https://dash.cloudflare.com/profile/api-tokens choose
-    Create Custom Token and name it dungeon-studio-bootstrap. Each row's
-    group dropdown defaults to Account, so set it per row:
+    1. Open https://dash.cloudflare.com/profile/api-tokens
+    2. Edit dungeon-studio-bootstrap; set Token expiration to start today
+       and end tomorrow.
+    3. Roll it and copy the new value.
 
-      Account | Account API Tokens      | Edit
-      Account | Email Routing Addresses | Edit
-      Zone    | Zone                    | Edit
-      Zone    | DNS                     | Edit
-
-    Set Account Resources to: Include | dungeon-studio, and
-    Zone Resources to: Include | All zones from an account | dungeon-studio.
-
-    Full steps: docs/how-to/create-cloudflare-bootstrap-token.md
+    To create it, or to check the rolled value, see
+    https://github.com/dungeon-studio/dungeon-studio-infrastructure/blob/develop/docs/how-to/create-cloudflare-bootstrap-token.md
   EOT
 }

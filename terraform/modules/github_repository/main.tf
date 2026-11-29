@@ -18,23 +18,13 @@ locals {
     linear_history = true
     release_refs   = []
     } : {
-    branches       = [local.main_branch]
+    branches       = var.releases ? [local.main_branch] : []
     merge_methods  = ["merge"]
     linear_history = false
-    release_refs   = ["refs/heads/${local.main_branch}", "refs/heads/release/**"]
+    release_refs   = var.releases ? ["refs/heads/${local.main_branch}", "refs/heads/release/**"] : []
   }
 
-  # admin_only_updates takes one setting per group.
-  protected_ref_groups = {
-    develop = local.develop_refs
-    release = local.flow.release_refs
-  }
-
-  protected_refs = flatten(values(local.protected_ref_groups))
-
-  admin_only_refs = flatten([
-    for group, refs in local.protected_ref_groups : refs if var.admin_only_updates[group]
-  ])
+  protected_refs = concat(local.develop_refs, local.flow.release_refs)
 
   # Null squash commit settings plan the defaults GitHub keeps when squash
   # merges are off, because the provider sends them only when they're on.
@@ -42,17 +32,15 @@ locals {
 
   # Null rather than false, so an imported repository plans no change.
   terraform_created = var.terraform_created ? true : null
-
-  develop_merge_queue = try(var.required_status_checks.merge_queue, false)
 }
 
 # Public because the org is on GitHub Free, where a private repository cannot
 # have rulesets. Dependabot alerts come from the org's enforced code security
 # configuration, which the provider cannot override per repository.
 #
-# GitHub auto-merge doesn't apply Renovate's ruleset bypass
-# (alunduil/alunduil-infrastructure#888), so without a merge queue it never
-# completes. Renovate merges its own pull requests instead.
+# Auto-merge is off because it doesn't apply Renovate's ruleset bypass
+# (alunduil/alunduil-infrastructure#888): a Renovate pull request set to
+# auto-merge would wait for review. Renovate merges its own instead.
 #trivy:ignore:GIT-0001
 #trivy:ignore:GIT-0003
 resource "github_repository" "this" {
@@ -70,7 +58,7 @@ resource "github_repository" "this" {
   allow_merge_commit          = contains(local.flow.merge_methods, "merge")
   allow_squash_merge          = local.squash_merges
   allow_rebase_merge          = false
-  allow_auto_merge            = local.develop_merge_queue
+  allow_auto_merge            = false
   allow_update_branch         = true
   squash_merge_commit_title   = local.squash_merges ? "PR_TITLE" : null
   squash_merge_commit_message = local.squash_merges ? "PR_BODY" : null
@@ -175,39 +163,6 @@ resource "github_repository_ruleset" "default" {
   }
 }
 
-# Merging a pull request updates the branch too, so only bypass actors can
-# merge.
-resource "github_repository_ruleset" "admin_only" {
-  count = length(local.admin_only_refs) > 0 ? 1 : 0
-
-  name        = "admin-only"
-  repository  = github_repository.this.name
-  target      = "branch"
-  enforcement = "active"
-
-  depends_on = [github_branch_default.this]
-
-  conditions {
-    ref_name {
-      include = local.admin_only_refs
-      exclude = []
-    }
-  }
-
-  dynamic "bypass_actors" {
-    for_each = local.merge_bypass
-    content {
-      actor_id    = bypass_actors.value.actor_id
-      actor_type  = bypass_actors.value.actor_type
-      bypass_mode = bypass_actors.value.bypass_mode
-    }
-  }
-
-  rules {
-    update = true
-  }
-}
-
 # The admin bypasses because a solo maintainer can't satisfy a required review.
 resource "github_repository_ruleset" "review" {
   name        = "review"
@@ -239,6 +194,7 @@ resource "github_repository_ruleset" "review" {
       allowed_merge_methods             = local.flow.merge_methods
       required_approving_review_count   = 0
       require_code_owner_review         = var.require_code_owner_review
+      require_last_push_approval        = true
       required_review_thread_resolution = true
     }
   }
@@ -251,6 +207,8 @@ locals {
   git_flow_source_check = "Check Git flow source branch"
 
   ci_results_check = "Check CI results"
+
+  code_scanning = try(var.required_status_checks.code_scanning, {})
 
   actions_app = "github-actions"
 
@@ -271,17 +229,16 @@ locals {
   checks_refs = {
     for name, policy in {
       develop = {
-        refs        = local.develop_refs
-        checks      = local.required_checks
-        strict      = coalesce(try(var.required_status_checks.strict, null), !var.renovate_automerge)
-        merge_queue = local.develop_merge_queue
+        refs          = local.develop_refs
+        checks        = local.required_checks
+        strict        = coalesce(try(var.required_status_checks.strict, null), !var.renovate_automerge)
+        code_scanning = local.code_scanning
       }
-      # Release pull requests merge one at a time, so they need no queue.
       release = {
-        refs        = local.flow.release_refs
-        checks      = merge({ (local.git_flow_source_check) = local.actions_app }, local.required_checks)
-        strict      = true
-        merge_queue = false
+        refs          = local.flow.release_refs
+        checks        = merge({ (local.git_flow_source_check) = local.actions_app }, local.required_checks)
+        strict        = true
+        code_scanning = local.code_scanning
       }
     } : name => policy if length(policy.refs) > 0 && length(policy.checks) > 0
   }
@@ -294,7 +251,7 @@ data "github_app" "check_sources" {
 }
 
 # No bypass actors: a merge that bypasses any ruleset skips every rule its
-# merger can bypass, so merges past admin-only would skip these checks too.
+# merger can bypass, so merges past review would skip these checks too.
 resource "github_repository_ruleset" "checks" {
   for_each = local.checks_refs
 
@@ -329,10 +286,17 @@ resource "github_repository_ruleset" "checks" {
       }
     }
 
-    dynamic "merge_queue" {
-      for_each = each.value.merge_queue ? [1] : []
+    dynamic "required_code_scanning" {
+      for_each = length(each.value.code_scanning) > 0 ? [1] : []
       content {
-        merge_method = upper(local.flow.merge_methods[0])
+        dynamic "required_code_scanning_tool" {
+          for_each = each.value.code_scanning
+          content {
+            tool                      = required_code_scanning_tool.key
+            alerts_threshold          = required_code_scanning_tool.value.alerts_threshold
+            security_alerts_threshold = required_code_scanning_tool.value.security_alerts_threshold
+          }
+        }
       }
     }
   }

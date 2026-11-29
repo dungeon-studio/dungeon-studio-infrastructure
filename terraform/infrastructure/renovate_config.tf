@@ -18,6 +18,10 @@ module "renovate_config" {
   required_status_checks = {
     contexts = ["Run pre-commit hooks"]
   }
+  releases                  = false
+  require_code_owner_review = true
+  # No renovate_automerge: renovate.json doesn't extend automerge-minor.json,
+  # so Renovate never merges here and needs no bypass.
 
   org_allowed_action_patterns = local.org_allowed_action_patterns
 }

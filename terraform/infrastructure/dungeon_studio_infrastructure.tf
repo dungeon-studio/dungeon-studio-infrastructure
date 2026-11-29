@@ -24,6 +24,7 @@ module "dungeon_studio_infrastructure" {
     # the plan it showed.
     strict = true
   }
+  releases                  = false
   require_code_owner_review = true
   renovate_automerge        = true
 
