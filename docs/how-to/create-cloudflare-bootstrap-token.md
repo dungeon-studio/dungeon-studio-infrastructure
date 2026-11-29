@@ -48,17 +48,31 @@ Do this once.
 
 2. Roll the token and copy the new value.
 
-3. Export it, then run bootstrap:
+3. Export it. Exporting skips Terraform's prompt, where some terminals mangle
+   pasted tokens.
 
    ```sh
    export TF_VAR_cloudflare_bootstrap_token=...
+   ```
+
+4. Check that the new value is active and carries today's dates. Cloudflare
+   does not document whether rolling keeps them.
+
+   ```sh
+   curl -s https://api.cloudflare.com/client/v4/user/tokens/verify \
+     -H "Authorization: Bearer ${TF_VAR_cloudflare_bootstrap_token}"
+   ```
+
+   The result shows `"status": "active"`, with `not_before` today and
+   `expires_on` tomorrow. Otherwise, fix the dates and check again.
+
+5. Run bootstrap:
+
+   ```sh
    just bootstrap
    ```
 
-   Exporting skips Terraform's prompt, where some terminals mangle pasted
-   tokens.
-
-4. Let the token expire. Revoking deletes it, and the next run needs it to
+6. Let the token expire. Revoking deletes it, and the next run needs it to
    roll.
 
 ## Rotate the deployer tokens

@@ -36,6 +36,7 @@ variable "cloudflare_bootstrap_token" {
        and end tomorrow.
     3. Roll it and copy the new value.
 
-    To create it, see docs/how-to/create-cloudflare-bootstrap-token.md
+    To create it, or to check the rolled value, see
+    https://github.com/dungeon-studio/dungeon-studio-infrastructure/blob/develop/docs/how-to/create-cloudflare-bootstrap-token.md
   EOT
 }
