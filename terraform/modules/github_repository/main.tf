@@ -9,22 +9,22 @@ locals {
   # whichever branch became the default.
   develop_refs = ["refs/heads/${local.develop_branch}"]
 
+  # A squashed release shares no ancestry with develop, so the next release
+  # re-presents its changes as conflicts. Release branches become main, so
+  # they take main's protections.
   flow = var.legacy.squash_only ? {
+    branches       = []
     merge_methods  = ["squash"]
     linear_history = true
+    release_refs   = []
     } : {
+    branches       = var.releases ? [local.main_branch] : []
     merge_methods  = ["merge"]
     linear_history = false
+    release_refs   = var.releases ? ["refs/heads/${local.main_branch}", "refs/heads/release/**"] : []
   }
 
-  # A squashed release shares no ancestry with develop, so the next release
-  # re-presents its changes as conflicts.
-  releases = var.releases && !var.legacy.squash_only
-
-  # Release branches become main, so they take main's protections.
-  release_refs = local.releases ? ["refs/heads/${local.main_branch}", "refs/heads/release/**"] : []
-
-  protected_refs = concat(local.develop_refs, local.release_refs)
+  protected_refs = concat(local.develop_refs, local.flow.release_refs)
 
   # Null squash commit settings plan the defaults GitHub keeps when squash
   # merges are off, because the provider sends them only when they're on.
@@ -79,7 +79,7 @@ resource "github_branch_default" "this" {
 }
 
 resource "github_branch" "long_lived" {
-  for_each = toset(local.releases ? [local.main_branch] : [])
+  for_each = toset(local.flow.branches)
 
   repository    = github_repository.this.name
   branch        = each.key
@@ -235,7 +235,7 @@ locals {
         code_scanning = local.code_scanning
       }
       release = {
-        refs          = local.release_refs
+        refs          = local.flow.release_refs
         checks        = merge({ (local.git_flow_source_check) = local.actions_app }, local.required_checks)
         strict        = true
         code_scanning = local.code_scanning
