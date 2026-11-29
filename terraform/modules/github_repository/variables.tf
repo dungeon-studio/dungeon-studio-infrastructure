@@ -100,7 +100,8 @@ variable "releases" {
     The repository releases from main and release/**, which then take
     develop's rulesets plus "Check Git flow source branch". Set false
     for a repository that releases nothing: it gets no main branch, and
-    release/** stay unprotected.
+    release/** stay unprotected. legacy.squash_only has no main branch
+    either way.
   EOT
 }
 
