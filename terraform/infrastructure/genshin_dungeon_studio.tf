@@ -31,6 +31,12 @@ module "genshin_dungeon_studio" {
     app_contexts = {
       "codecov/patch" = "codecov"
     }
+    code_scanning = {
+      CodeQL = {
+        alerts_threshold          = "errors"
+        security_alerts_threshold = "high_or_higher"
+      }
+    }
   }
   require_code_owner_review = true
   renovate_automerge        = true

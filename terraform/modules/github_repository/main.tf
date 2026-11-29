@@ -208,6 +208,8 @@ locals {
 
   ci_results_check = "Check CI results"
 
+  code_scanning = try(var.required_status_checks.code_scanning, {})
+
   actions_app = "github-actions"
 
   required_checks = var.required_status_checks == null ? {} : merge(
@@ -278,6 +280,20 @@ resource "github_repository_ruleset" "checks" {
           # Stops another app from satisfying the check by reporting under
           # the same name.
           integration_id = data.github_app.check_sources[required_check.value].id
+        }
+      }
+    }
+
+    dynamic "required_code_scanning" {
+      for_each = length(local.code_scanning) > 0 ? [1] : []
+      content {
+        dynamic "required_code_scanning_tool" {
+          for_each = local.code_scanning
+          content {
+            tool                      = required_code_scanning_tool.key
+            alerts_threshold          = required_code_scanning_tool.value.alerts_threshold
+            security_alerts_threshold = required_code_scanning_tool.value.security_alerts_threshold
+          }
         }
       }
     }

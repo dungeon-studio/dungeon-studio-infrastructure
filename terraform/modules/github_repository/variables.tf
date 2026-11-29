@@ -48,6 +48,10 @@ variable "required_status_checks" {
     contexts         = optional(list(string), [])
     app_contexts     = optional(map(string), {})
     strict           = optional(bool)
+    code_scanning = optional(map(object({
+      alerts_threshold          = string
+      security_alerts_threshold = string
+    })), {})
   })
   default     = null
   description = <<-EOT
@@ -67,6 +71,10 @@ variable "required_status_checks" {
     strict requires a pull request into develop to be up to date; main
     and release/** always require it. It defaults to false under
     renovate_automerge, true otherwise.
+
+    code_scanning requires results from each code scanning tool it
+    names, keyed by tool, and blocks a merge on alerts at or above the
+    thresholds. The tool must already report on pull requests.
 
     ci_results_check requires the aggregator job "Check CI results"
     instead of matrix legs, whose names change with the versions they
