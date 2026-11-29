@@ -76,13 +76,11 @@ moved {
   to   = module.genshin_dungeon_studio.github_repository_ruleset.checks["develop"]
 }
 
-# Rulesets made by hand before the module managed genshin's rules, declared as
-# GitHub holds them so their import changes nothing.
+# Declared as GitHub holds them, so importing changes nothing.
 #
-# The provider can't express this ruleset's code_quality rule or its pull
-# request rule's require_extra_approval_for_unattributed_changes
-# (integrations/terraform-provider-github#3664). It ignores both on read, so
-# they plan no diff, but any update to this resource would drop them.
+# Any update to this ruleset drops its code_quality rule and its pull request
+# rule's require_extra_approval_for_unattributed_changes, which the provider
+# can't express (integrations/terraform-provider-github#3664).
 resource "github_repository_ruleset" "genshin_protect_develop" {
   name        = "Protect develop branch"
   repository  = "genshin.dungeon.studio"
