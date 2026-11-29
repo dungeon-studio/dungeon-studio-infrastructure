@@ -47,7 +47,7 @@ variable "required_status_checks" {
     ci_results_check = optional(bool, false)
     contexts         = optional(list(string), [])
     app_contexts     = optional(map(string), {})
-    strict           = optional(bool)
+    strict           = optional(bool, false)
     code_scanning = optional(map(object({
       alerts_threshold          = string
       security_alerts_threshold = string
@@ -68,9 +68,11 @@ variable "required_status_checks" {
     is a check name and each value is the slug of the app that reports
     it. The rules for contexts apply.
 
-    strict requires a pull request into develop to be up to date; main
-    and release/** always require it. It defaults to false under
-    renovate_automerge, true otherwise.
+    strict requires a pull request into develop to be up to date with
+    it. Set it where merging into develop applies Terraform: only an
+    up-to-date branch shows the plan its merge applies. Elsewhere it
+    stays off, because release stages catch changes that break together.
+    main and release/** always require it.
 
     code_scanning maps each code scanning tool to its alert thresholds.
     A merge needs the tool's results, and alerts at or above a threshold
