@@ -1,10 +1,14 @@
 # SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
 # SPDX-License-Identifier: MIT
 
+locals {
+  genshin_repository = "genshin.dungeon.studio"
+}
+
 module "genshin_dungeon_studio" {
   source = "../modules/github_repository"
 
-  name        = "genshin.dungeon.studio"
+  name        = local.genshin_repository
   description = "Genshin Impact team builder — manage your character and weapon collection, build team compositions, and plan your roster."
 
   required_status_checks = {
@@ -83,7 +87,7 @@ moved {
 # can't express (integrations/terraform-provider-github#3664).
 resource "github_repository_ruleset" "genshin_protect_develop" {
   name        = "Protect develop branch"
-  repository  = "genshin.dungeon.studio"
+  repository  = local.genshin_repository
   target      = "branch"
   enforcement = "active"
 
@@ -120,12 +124,12 @@ resource "github_repository_ruleset" "genshin_protect_develop" {
 
 import {
   to = github_repository_ruleset.genshin_protect_develop
-  id = "genshin.dungeon.studio:12159725"
+  id = "${local.genshin_repository}:12159725"
 }
 
 resource "github_repository_ruleset" "genshin_copilot_review" {
   name        = "Code Quality Copilot review for default branch"
-  repository  = "genshin.dungeon.studio"
+  repository  = local.genshin_repository
   target      = "branch"
   enforcement = "disabled"
 
@@ -146,5 +150,5 @@ resource "github_repository_ruleset" "genshin_copilot_review" {
 
 import {
   to = github_repository_ruleset.genshin_copilot_review
-  id = "genshin.dungeon.studio:19465920"
+  id = "${local.genshin_repository}:19465920"
 }
