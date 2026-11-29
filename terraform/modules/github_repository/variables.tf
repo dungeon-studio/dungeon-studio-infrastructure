@@ -72,9 +72,9 @@ variable "required_status_checks" {
     and release/** always require it. It defaults to false under
     renovate_automerge, true otherwise.
 
-    code_scanning requires results from each code scanning tool it
-    names, keyed by tool, and blocks a merge on alerts at or above the
-    thresholds. The tool must already report on pull requests.
+    code_scanning maps each code scanning tool to its alert thresholds.
+    A merge needs the tool's results, and alerts at or above a threshold
+    block it, so the tool must already report on pull requests.
 
     ci_results_check requires the aggregator job "Check CI results"
     instead of matrix legs, whose names change with the versions they
@@ -97,11 +97,10 @@ variable "releases" {
   type        = bool
   default     = true
   description = <<-EOT
-    The repository releases from main and release/**, to an environment
-    or as an artifact. Those branches then take develop's rulesets, and
-    pull requests into them must pass "Check Git flow source branch".
-    Set false for a repository that releases nothing. It then has no
-    main branch, and release/** carry no rulesets.
+    The repository releases from main and release/**, which then take
+    develop's rulesets plus "Check Git flow source branch". Set false
+    for a repository that releases nothing: it gets no main branch, and
+    release/** stay unprotected.
   EOT
 }
 

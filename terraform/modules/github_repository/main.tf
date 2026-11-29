@@ -9,22 +9,22 @@ locals {
   # whichever branch became the default.
   develop_refs = ["refs/heads/${local.develop_branch}"]
 
-  # A squashed release shares no ancestry with develop, so the next release
-  # re-presents its changes as conflicts. Release branches become main, so
-  # they take main's protections.
   flow = var.legacy.squash_only ? {
-    branches       = []
     merge_methods  = ["squash"]
     linear_history = true
-    release_refs   = []
     } : {
-    branches       = var.releases ? [local.main_branch] : []
     merge_methods  = ["merge"]
     linear_history = false
-    release_refs   = var.releases ? ["refs/heads/${local.main_branch}", "refs/heads/release/**"] : []
   }
 
-  protected_refs = concat(local.develop_refs, local.flow.release_refs)
+  # A squashed release shares no ancestry with develop, so the next release
+  # re-presents its changes as conflicts.
+  releases = var.releases && !var.legacy.squash_only
+
+  # Release branches become main, so they take main's protections.
+  release_refs = local.releases ? ["refs/heads/${local.main_branch}", "refs/heads/release/**"] : []
+
+  protected_refs = concat(local.develop_refs, local.release_refs)
 
   # Null squash commit settings plan the defaults GitHub keeps when squash
   # merges are off, because the provider sends them only when they're on.
@@ -38,9 +38,9 @@ locals {
 # have rulesets. Dependabot alerts come from the org's enforced code security
 # configuration, which the provider cannot override per repository.
 #
-# GitHub auto-merge doesn't apply Renovate's ruleset bypass
-# (alunduil/alunduil-infrastructure#888), so it never completes. Renovate
-# merges its own pull requests instead.
+# Auto-merge is off because it doesn't apply Renovate's ruleset bypass
+# (alunduil/alunduil-infrastructure#888): a Renovate pull request set to
+# auto-merge would wait for review. Renovate merges its own instead.
 #trivy:ignore:GIT-0001
 #trivy:ignore:GIT-0003
 resource "github_repository" "this" {
@@ -79,7 +79,7 @@ resource "github_branch_default" "this" {
 }
 
 resource "github_branch" "long_lived" {
-  for_each = toset(local.flow.branches)
+  for_each = toset(local.releases ? [local.main_branch] : [])
 
   repository    = github_repository.this.name
   branch        = each.key
@@ -229,14 +229,16 @@ locals {
   checks_refs = {
     for name, policy in {
       develop = {
-        refs   = local.develop_refs
-        checks = local.required_checks
-        strict = coalesce(try(var.required_status_checks.strict, null), !var.renovate_automerge)
+        refs          = local.develop_refs
+        checks        = local.required_checks
+        strict        = coalesce(try(var.required_status_checks.strict, null), !var.renovate_automerge)
+        code_scanning = local.code_scanning
       }
       release = {
-        refs   = local.flow.release_refs
-        checks = merge({ (local.git_flow_source_check) = local.actions_app }, local.required_checks)
-        strict = true
+        refs          = local.release_refs
+        checks        = merge({ (local.git_flow_source_check) = local.actions_app }, local.required_checks)
+        strict        = true
+        code_scanning = local.code_scanning
       }
     } : name => policy if length(policy.refs) > 0 && length(policy.checks) > 0
   }
@@ -285,10 +287,10 @@ resource "github_repository_ruleset" "checks" {
     }
 
     dynamic "required_code_scanning" {
-      for_each = length(local.code_scanning) > 0 ? [1] : []
+      for_each = length(each.value.code_scanning) > 0 ? [1] : []
       content {
         dynamic "required_code_scanning_tool" {
-          for_each = local.code_scanning
+          for_each = each.value.code_scanning
           content {
             tool                      = required_code_scanning_tool.key
             alerts_threshold          = required_code_scanning_tool.value.alerts_threshold
@@ -297,7 +299,6 @@ resource "github_repository_ruleset" "checks" {
         }
       }
     }
-
   }
 }
 
