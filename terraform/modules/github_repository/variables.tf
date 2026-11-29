@@ -92,8 +92,8 @@ variable "releases" {
     The repository releases from main and release/**, to an environment
     or as an artifact. Those branches then take develop's rulesets, and
     pull requests into them must pass "Check Git flow source branch".
-    Set false for a repository that releases nothing, so main and
-    release/** carry no rulesets.
+    Set false for a repository that releases nothing. It then has no
+    main branch, and release/** carry no rulesets.
   EOT
 }
 

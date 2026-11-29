@@ -18,7 +18,7 @@ locals {
     linear_history = true
     release_refs   = []
     } : {
-    branches       = [local.main_branch]
+    branches       = var.releases ? [local.main_branch] : []
     merge_methods  = ["merge"]
     linear_history = false
     release_refs   = var.releases ? ["refs/heads/${local.main_branch}", "refs/heads/release/**"] : []
