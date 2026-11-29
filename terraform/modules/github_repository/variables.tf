@@ -48,7 +48,6 @@ variable "required_status_checks" {
     contexts         = optional(list(string), [])
     app_contexts     = optional(map(string), {})
     strict           = optional(bool)
-    merge_queue      = optional(bool, false)
   })
   default     = null
   description = <<-EOT
@@ -69,22 +68,11 @@ variable "required_status_checks" {
     and release/** always require it. It defaults to false under
     renovate_automerge, true otherwise.
 
-    merge_queue tests each pull request into develop against develop's
-    latest head without strict's rebases. It also allows GitHub
-    auto-merge to add pull requests to the queue. Every check must also
-    report on merge_group. No ruleset can name the queue's bot as a
-    bypass actor, so the queue needs admin_only_updates.develop off.
-
     ci_results_check requires the aggregator job "Check CI results"
     instead of matrix legs, whose names change with the versions they
     test. The job must list every job it stands in for under needs: and
     run on pushes to develop.
   EOT
-
-  validation {
-    condition     = !try(var.required_status_checks.merge_queue, false) || !var.admin_only_updates.develop
-    error_message = "merge_queue needs admin_only_updates.develop = false; admin-only would refuse every merge the queue makes."
-  }
 }
 
 variable "require_code_owner_review" {
@@ -97,18 +85,15 @@ variable "require_code_owner_review" {
   EOT
 }
 
-variable "admin_only_updates" {
-  type = object({
-    develop = optional(bool, true)
-    release = optional(bool, true)
-  })
-  default     = {}
-  nullable    = false
+variable "releases" {
+  type        = bool
+  default     = true
   description = <<-EOT
-    Only the repository admin, and Renovate under renovate_automerge, can
-    push or merge to a branch group set true: develop, or release (main
-    and release/**). Set a group false once others merge pull requests
-    to it, or to merge it through a queue.
+    The repository releases from main and release/**, to an environment
+    or as an artifact. Those branches then take develop's rulesets, and
+    pull requests into them must pass "Check Git flow source branch".
+    Set false for a repository that releases nothing, so main and
+    release/** carry no rulesets.
   EOT
 }
 
