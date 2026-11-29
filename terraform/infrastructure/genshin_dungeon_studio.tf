@@ -1,14 +1,10 @@
 # SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
 # SPDX-License-Identifier: MIT
 
-locals {
-  genshin_repository = "genshin.dungeon.studio"
-}
-
 module "genshin_dungeon_studio" {
   source = "../modules/github_repository"
 
-  name        = local.genshin_repository
+  name        = "genshin.dungeon.studio"
   description = "Genshin Impact team builder — manage your character and weapon collection, build team compositions, and plan your roster."
 
   required_status_checks = {
@@ -80,75 +76,18 @@ moved {
   to   = module.genshin_dungeon_studio.github_repository_ruleset.checks["develop"]
 }
 
-# Both rulesets below match what GitHub holds, so importing changes nothing.
-#
-# Any update to "Protect develop branch" drops its code_quality rule and its
-# pull request rule's require_extra_approval_for_unattributed_changes, which
-# the provider can't express (integrations/terraform-provider-github#3664).
-resource "github_repository_ruleset" "genshin_protect_develop" {
-  name        = "Protect develop branch"
-  repository  = local.genshin_repository
-  target      = "branch"
-  enforcement = "active"
+removed {
+  from = github_repository_ruleset.genshin_protect_develop
 
-  conditions {
-    ref_name {
-      include = ["~DEFAULT_BRANCH"]
-      exclude = []
-    }
-  }
-
-  rules {
-    deletion                = true
-    non_fast_forward        = true
-    required_linear_history = true
-
-    pull_request {
-      allowed_merge_methods             = ["merge", "squash", "rebase"]
-      dismiss_stale_reviews_on_push     = true
-      require_code_owner_review         = true
-      require_last_push_approval        = false
-      required_approving_review_count   = 0
-      required_review_thread_resolution = false
-    }
-
-    required_code_scanning {
-      required_code_scanning_tool {
-        tool                      = "CodeQL"
-        alerts_threshold          = "errors"
-        security_alerts_threshold = "high_or_higher"
-      }
-    }
+  lifecycle {
+    destroy = true
   }
 }
 
-import {
-  to = github_repository_ruleset.genshin_protect_develop
-  id = "${local.genshin_repository}:12159725"
-}
+removed {
+  from = github_repository_ruleset.genshin_copilot_review
 
-resource "github_repository_ruleset" "genshin_copilot_review" {
-  name        = "Code Quality Copilot review for default branch"
-  repository  = local.genshin_repository
-  target      = "branch"
-  enforcement = "disabled"
-
-  conditions {
-    ref_name {
-      include = ["~DEFAULT_BRANCH"]
-      exclude = []
-    }
+  lifecycle {
+    destroy = true
   }
-
-  rules {
-    copilot_code_review {
-      review_on_push             = true
-      review_draft_pull_requests = true
-    }
-  }
-}
-
-import {
-  to = github_repository_ruleset.genshin_copilot_review
-  id = "${local.genshin_repository}:19465920"
 }
