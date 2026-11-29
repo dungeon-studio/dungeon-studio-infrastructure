@@ -68,11 +68,12 @@ variable "required_status_checks" {
     is a check name and each value is the slug of the app that reports
     it. The rules for contexts apply.
 
-    strict requires a pull request into develop to be up to date with
-    it. Set it where merging into develop applies Terraform: only an
-    up-to-date branch shows the plan its merge applies. Elsewhere it
-    stays off, because release stages catch changes that break together.
-    main and release/** always require it.
+    strict blocks a pull request into develop until it is up to date
+    with develop. Set it where a merge into develop applies Terraform,
+    because only an up-to-date branch shows the plan its merge applies.
+    Release stages catch changes that break together, so other
+    repositories leave develop's strict off. main and release/** always
+    require up-to-date branches.
 
     code_scanning maps each code scanning tool to its alert thresholds.
     A merge needs the tool's results, and alerts at or above a threshold
