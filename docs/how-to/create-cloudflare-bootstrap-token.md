@@ -4,11 +4,10 @@
 # Create the Cloudflare bootstrap token
 
 `terraform/bootstrap/` uses this token to create and sign the `dungeon.studio`
-zone, add the destination `privacy@` forwards to, and mint the deployer tokens that
-continuous integration authenticates with. It
-never enters continuous integration. Cloudflare shows a token's value only when
-it creates or rolls the token, so each `just bootstrap` run rolls it for a new
-value.
+zone, add the address that `privacy@` forwards to, and mint the deployer tokens
+that continuous integration authenticates with. It never enters continuous
+integration. Cloudflare shows a token's value only when the token is created
+or rolled, so each `just bootstrap` run rolls it.
 
 You need Super Administrator on the `dungeon-studio` Cloudflare account.
 
@@ -43,11 +42,11 @@ Do this once.
 
 1. At <https://dash.cloudflare.com/profile/api-tokens>, edit
    `dungeon-studio-bootstrap`. Under **Token expiration** set the start date
-   to today and the end date to tomorrow. The token rejects requests before
-   its start date and stops working after its end date, so it cannot stand as
-   a credential that creates tokens and zones.
+   to today and the end date to tomorrow. The end date keeps a token that
+   creates tokens and zones from outliving the run. A later start date leaves
+   the token rejected until then.
 
-2. Roll the token for a new value.
+2. Roll the token and copy the new value.
 
 3. Export it, then run bootstrap:
 
@@ -56,10 +55,11 @@ Do this once.
    just bootstrap
    ```
 
-   Exporting skips Terraform's prompt, which some terminals mangle pastes
-   into.
+   Exporting skips Terraform's prompt, where some terminals mangle pasted
+   tokens.
 
-4. Let the token expire. Revoking it deletes the policies the next run rolls.
+4. Let the token expire. Revoking deletes it, and the next run needs it to
+   roll.
 
 ## Rotate the deployer tokens
 

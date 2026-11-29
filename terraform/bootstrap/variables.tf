@@ -34,8 +34,8 @@ variable "cloudflare_bootstrap_token" {
     1. Open https://dash.cloudflare.com/profile/api-tokens
     2. Edit dungeon-studio-bootstrap; set Token expiration to start today
        and end tomorrow.
-    3. Roll it and copy the token.
+    3. Roll it and copy the new value.
 
-    First run: docs/how-to/create-cloudflare-bootstrap-token.md
+    To create it, see docs/how-to/create-cloudflare-bootstrap-token.md
   EOT
 }
