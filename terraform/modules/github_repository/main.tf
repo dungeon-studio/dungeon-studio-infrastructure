@@ -136,8 +136,7 @@ resource "github_repository_ruleset" "default" {
   target      = "branch"
   enforcement = "active"
 
-  # Deleting a release branch fails while the deletion rule still covers it,
-  # so the ruleset narrows first.
+  # Deleting a release branch fails while this ruleset still covers it.
   depends_on = [github_branch_default.this, github_branch.long_lived]
 
   conditions {
@@ -172,7 +171,6 @@ resource "github_repository_ruleset" "review" {
   target      = "branch"
   enforcement = "active"
 
-  # Narrows before a release branch it covered is deleted, like default.
   depends_on = [github_branch_default.this, github_branch.long_lived]
 
   conditions {
