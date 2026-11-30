@@ -136,7 +136,8 @@ resource "github_repository_ruleset" "default" {
   target      = "branch"
   enforcement = "active"
 
-  depends_on = [github_branch_default.this]
+  # Deleting a release branch fails while this ruleset still covers it.
+  depends_on = [github_branch_default.this, github_branch.long_lived]
 
   conditions {
     ref_name {
@@ -170,7 +171,7 @@ resource "github_repository_ruleset" "review" {
   target      = "branch"
   enforcement = "active"
 
-  depends_on = [github_branch_default.this]
+  depends_on = [github_branch_default.this, github_branch.long_lived]
 
   conditions {
     ref_name {
