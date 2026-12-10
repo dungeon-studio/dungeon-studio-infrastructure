@@ -18,7 +18,10 @@ repositories. The repositories share one merge policy,
 - Required checks bind everyone.
 - GitHub's automatic merging stays off.
 
-dungeon-studio differs in two ways: who has access, and which branches
+[ADR 0009][0009] decides which Renovate pull requests merge without
+that review and which wait for the admin.
+
+dungeon-studio differs from ADR 0008 in two ways: who has access, and which branches
 the review covers.
 
 neoproxy and velveteer are members with read access, the organization's
@@ -27,7 +30,8 @@ teams.
 
 ## Decision
 
-dungeon-studio follows ADR 0008, with these differences:
+dungeon-studio follows ADR 0009 unchanged, and ADR 0008 with these
+differences:
 
 - Every repository has a CODEOWNERS file naming `@alunduil`. Nobody else
   can merge, so a team would hold one person.
@@ -45,3 +49,4 @@ dungeon-studio follows ADR 0008, with these differences:
   and the only one with write access.
 
 [0008]: https://github.com/alunduil/alunduil-infrastructure/pull/1433
+[0009]: https://github.com/alunduil/alunduil-infrastructure/blob/main/docs/adr/0009-hold-only-the-updates-checks-cannot-cover.md
