@@ -13,11 +13,72 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Only these mise tools run beside the plan's credentials, so the hold ignores
+# every other tool's updates.
+env:
+  PLAN_TOOLS: terraform
+
 jobs:
+  # The plan's actions, tools, and providers run beside a credential, so a
+  # Renovate update to one waits for review. Approving it starts
+  # pull-request-review.yml, which re-runs this job and the plan.
+  #
+  # An action's pre hook runs before its job's first step, so this is a
+  # separate job. It uses no actions and runs its script from the base commit,
+  # so an update cannot change its result.
+  renovate-hold:
+    name: Hold Renovate updates until the admin approves
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+
+    permissions:
+      contents: read
+      pull-requests: read
+
+    steps:
+      - name: Check whether the update changes what the plan runs
+        id: detect
+        if: startsWith(github.head_ref, 'renovate/')
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          changed=true
+          # Any failure counts as a change, including a base commit without
+          # the script.
+          if git clone --quiet "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" . &&
+            git fetch --quiet origin "${BASE_SHA}" "${HEAD_SHA}" &&
+            git checkout --quiet --detach "${BASE_SHA}" &&
+            [[ "$(scripts/detect-plan-changes.sh "${BASE_SHA}" "${HEAD_SHA}")" == false ]]; then
+            changed=false
+          fi
+          echo "changed=${changed}" >>"${GITHUB_OUTPUT}"
+
+      - name: Require the admin's approval of the head commit
+        if: steps.detect.outputs.changed == 'true'
+        env:
+          ADMIN: alunduil
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          state="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/pulls/${NUMBER}/reviews" \
+            --jq '.[] | select(.user.login == env.ADMIN and .commit_id == env.HEAD_SHA)
+              | select(.state == "APPROVED" or .state == "CHANGES_REQUESTED") | .state' |
+            tail -n 1)"
+          if [[ "${state}" != APPROVED ]]; then
+            echo "::error::This update's code would run with the plan's credentials."
+            echo "::notice::Read the update, then approve ${HEAD_SHA} to run the plan."
+            exit 1
+          fi
+
   # CI cannot read bootstrap's state (README §Layout), so only this layer
   # plans.
   terraform-plan:
-    name: Plan Terraform infrastructure layer
+    name: Run the Terraform plan with credentials
+    needs: renovate-hold
     runs-on: ubuntu-26.04
     timeout-minutes: 10
 
@@ -52,7 +113,7 @@ jobs:
       - name: Set up Terraform
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
-          install_args: terraform
+          install_args: ${{ env.PLAN_TOOLS }}
 
       - name: Authenticate as the read-only deployer
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
@@ -136,3 +197,26 @@ jobs:
         run: |
           echo "::error::This dependency update changes resources; see the plan comment."
           exit 1
+
+  # The develop ruleset requires this check by name. A skipped job passes a
+  # required check, so a held plan needs this job to fail in its place.
+  terraform-plan-result:
+    name: Plan Terraform infrastructure layer
+    needs: [renovate-hold, terraform-plan]
+    # A fork's plan never runs, so it has no result to report.
+    if: always() && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+
+    permissions: {}
+
+    steps:
+      - name: Fail unless the plan succeeded
+        env:
+          RESULT: ${{ needs.terraform-plan.result }}
+        run: |
+          set -euo pipefail
+          if [[ "${RESULT}" != success ]]; then
+            echo "::error::The Terraform plan's result was ${RESULT}; see this run's other jobs."
+            exit 1
+          fi
