@@ -10,8 +10,6 @@
 
 set -euo pipefail
 
-readonly mise_files='mise\.(toml|lock)'
-
 # mise reads config files in every directory from the repository root down to
 # a step's working directory.
 readonly planned_paths=(
@@ -42,36 +40,42 @@ check_preconditions() {
 # Keeps the tools in PLAN_TOOLS and every backend-qualified key, since a key
 # such as "aqua:hashicorp/terraform" can name one of them. Key order means
 # nothing to mise.
-plan_view() {
+mise_plan_view() {
+  local commit="$1" path="$2"
   # shellcheck disable=SC2016 # yq expands $plan and $k.
-  git show "$1:$2" | yq -p toml -o json '
+  git show "${commit}:${path}" | yq -p toml -o json '
     (strenv(PLAN_TOOLS) | split(" ")) as $plan
     | .tools |= with_entries(select(
         (.key as $k | $plan | any_c(. == $k)) or (.key | test(":"))))
     | sort_keys(..)'
 }
 
-same_for_plan() {
-  local before after
-  before="$(plan_view "$1" "$3")" || return 1
-  after="$(plan_view "$2" "$3")" || return 1
+# A file that yq cannot compare counts as changed.
+mise_plan_unchanged() {
+  local merge_base="$1" head="$2" path="$3" before after
+  before="$(mise_plan_view "${merge_base}" "${path}")" || return 1
+  after="$(mise_plan_view "${head}" "${path}")" || return 1
   [[ "${before}" == "${after}" ]]
+}
+
+changes_plan() {
+  local merge_base="$1" head="$2" path="$3"
+  grep -Eq "${planned_paths[@]}" <<<"${path}" || return 1
+  case "${path}" in
+    mise.toml | mise.lock) ! mise_plan_unchanged "${merge_base}" "${head}" "${path}" ;;
+  esac
 }
 
 main() {
   check_preconditions "$@"
 
-  local head="$2" merge_base files path
-  merge_base="$(git merge-base "$1" "${head}")"
+  local base="$1" head="$2" merge_base files path
+  merge_base="$(git merge-base "${base}" "${head}")"
   # Without rename detection, a rename lists both its old and new paths.
   files="$(git diff --name-only --no-renames "${merge_base}" "${head}")"
 
   while IFS= read -r path; do
-    if [[ "${path}" =~ ^${mise_files}$ ]] &&
-      same_for_plan "${merge_base}" "${head}" "${path}"; then
-      continue
-    fi
-    if grep -Eq "${planned_paths[@]}" <<<"${path}"; then
+    if changes_plan "${merge_base}" "${head}" "${path}"; then
       echo true
       return
     fi

@@ -114,6 +114,9 @@ jobs:
         uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
         with:
           install_args: ${{ env.PLAN_TOOLS }}
+          # The hold doesn't cover this pull request's other workflows, and
+          # code there could poison a cache that this job would restore.
+          cache: false
 
       - name: Authenticate as the read-only deployer
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
@@ -202,7 +205,7 @@ jobs:
   # required check, so a held plan needs this job to fail in its place.
   terraform-plan-result:
     name: Plan Terraform infrastructure layer
-    needs: [renovate-hold, terraform-plan]
+    needs: terraform-plan
     # A fork's plan never runs, so it has no result to report.
     if: always() && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-26.04
