@@ -9,6 +9,6 @@ lockfile_platforms = ["linux-x64"]
 just = "1.59.0"
 node = "26.15.0"
 prek = "0.6.1"
-python = "3.15.2"
+python = "3.15.3"
 terraform = "1.17.3"
 trivy = "0.77.0"
