@@ -18,7 +18,7 @@ terraform {
     }
     grafana = {
       source  = "grafana/grafana"
-      version = "~> 4.50"
+      version = "~> 5.0"
     }
   }
 }
