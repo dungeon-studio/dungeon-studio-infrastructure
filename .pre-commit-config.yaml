@@ -104,7 +104,7 @@ repos:
 
   # Renovate config validation
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: 45.25.3
+    rev: 45.38.0
     hooks:
       - id: renovate-config-validator
         args: [--strict, --no-global]
@@ -125,7 +125,7 @@ repos:
         language: python
         additional_dependencies:
           - python-hcl2==8.2.0
-          - pyyaml==6.0.4
+          - pyyaml==6.0.5
         files: |
           (?x)^(
             \.github/workflows/|
