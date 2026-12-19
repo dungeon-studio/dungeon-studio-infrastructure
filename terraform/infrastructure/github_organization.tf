@@ -15,6 +15,7 @@ locals {
   # the ref as written, so `@v6` would reject a SHA pin of v6.
   allowed_action_patterns = [
     "actions/cache@*",
+    "alunduil/renovate-config/.github/workflows/request-renovate-run.yml@*",
     "amannn/action-semantic-pull-request@*",
     "dorny/paths-filter@*",
     "jdx/mise-action@*",
