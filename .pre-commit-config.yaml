@@ -124,7 +124,7 @@ repos:
         entry: scripts/check-required-status-checks.py
         language: python
         additional_dependencies:
-          - python-hcl2==8.2.0
+          - python-hcl2==8.3.0
           - pyyaml==6.0.5
         files: |
           (?x)^(
