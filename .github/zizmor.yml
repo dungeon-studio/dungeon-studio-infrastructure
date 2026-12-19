@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Alex Brandt <alunduil@gmail.com>
+# SPDX-License-Identifier: MIT
+---
+rules:
+  dangerous-triggers:
+    # The workflow never runs code from the pull request.
+    ignore:
+      - dependency-dashboard.yml
