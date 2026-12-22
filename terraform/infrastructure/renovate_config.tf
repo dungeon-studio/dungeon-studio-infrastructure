@@ -20,8 +20,7 @@ module "renovate_config" {
   }
   releases                  = false
   require_code_owner_review = true
-  # No renovate_automerge: renovate.json doesn't extend automerge-minor.json,
-  # so Renovate never merges here and needs no bypass.
+  renovate_automerge        = true
 
   org_allowed_action_patterns = local.org_allowed_action_patterns
 }
