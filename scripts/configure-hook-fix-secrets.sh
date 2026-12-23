@@ -16,6 +16,7 @@ HOOK_FIX_APP_ID="${HOOK_FIX_APP_ID:-5422895}"
 REPOS=(
   dungeon-studio/dungeon-studio-infrastructure
   dungeon-studio/genshin.dungeon.studio
+  dungeon-studio/renovate-config
 )
 
 die() {
