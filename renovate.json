@@ -15,7 +15,7 @@
       "matchFileNames": ["terraform/bootstrap/**"],
       "automerge": false,
       "prBodyNotes": [
-        "Held under rule 1 of the Renovate merge policy (alunduil/renovate-config#292): check out this branch, run `just bootstrap`, answer no when Terraform asks to apply, then merge if the plan shows no unexpected change."
+        "Held under rule 1 of the Renovate merge policy (alunduil/renovate-config#292). Check out this branch and run `just bootstrap`. Answer no when Terraform asks to apply. If the plan shows only expected changes, merge."
       ]
     },
     {
@@ -29,7 +29,7 @@
       "matchDepNames": ["terraform"],
       "automerge": false,
       "prBodyNotes": [
-        "Held under rule 1 of the Renovate merge policy (alunduil/renovate-config#292): check out this branch, run `just bootstrap`, answer no when Terraform asks to apply, then merge if the plan shows no unexpected change."
+        "Held under rule 1 of the Renovate merge policy (alunduil/renovate-config#292). Check out this branch and run `just bootstrap`. Answer no when Terraform asks to apply. If the plan shows only expected changes, merge."
       ]
     }
   ]
