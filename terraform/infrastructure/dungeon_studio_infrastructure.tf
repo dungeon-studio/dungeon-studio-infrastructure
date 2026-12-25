@@ -15,6 +15,9 @@ module "dungeon_studio_infrastructure" {
   # only gate on that apply.
   required_status_checks = {
     contexts = [
+      # Runs only when a dependency update changes resources. GitHub reports
+      # a skipped job as passed, so other pull requests can still merge.
+      "Approve Terraform changes in dependency updates",
       "Plan Terraform infrastructure layer",
       "Run pre-commit hooks",
       "Validate Terraform",
@@ -27,6 +30,15 @@ module "dungeon_studio_infrastructure" {
   releases                  = false
   require_code_owner_review = true
   renovate_automerge        = true
+
+  # The approval job in pull-request.yml waits for a reviewer here. Any ref can
+  # use this environment because it holds no secrets.
+  environments = {
+    terraform-plan-changes = {
+      reviewers         = ["alunduil"]
+      can_admins_bypass = false
+    }
+  }
 
   org_allowed_action_patterns = local.org_allowed_action_patterns
 }
