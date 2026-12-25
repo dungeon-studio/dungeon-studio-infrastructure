@@ -10,6 +10,7 @@ module "dungeon_studio_infrastructure" {
 
   name        = local.infrastructure_repository
   description = "Organization infrastructure as code for Dungeon Studio, managed with Terraform."
+  topics      = ["approval-drill"]
 
   # A Renovate merge applies the infrastructure layer, so these checks are the
   # only gate on that apply.
