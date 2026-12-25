@@ -127,9 +127,9 @@ jobs:
               });
             }
 
-  # Merging a dependency update changes real infrastructure if its plan does,
-  # and Renovate can merge without review. The admin therefore approves any
-  # plan that changes a resource. A new push cancels the approval.
+  # Renovate can merge without review, and merging applies the plan. The admin
+  # must therefore approve a dependency update whose plan changes a resource.
+  # Each push needs a new approval.
   #
   # This job stays out of the terraform-state group, where its wait would
   # block plans and applies. Its condition tests for 'false' so that the job
