@@ -37,6 +37,12 @@ prek install
 Every check this repository enforces runs through
 [prek](https://prek.j178.dev), so these two steps are the whole local setup.
 
+To check the devcontainer, run `scripts/smoke-test-dev-container.sh` inside it.
+Continuous integration runs the same script weekly, and on each pull request
+that changes the devcontainer, its tools, or the hooks. In a linked git
+worktree, the script fails unless the container also mounts the main
+checkout's `.git` directory at its host path.
+
 These recipes make up the operator surface. They need cloud credentials,
 which the devcontainer doesn't hold, so run them on the host:
 

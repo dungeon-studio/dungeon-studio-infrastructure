@@ -20,6 +20,7 @@ module "dungeon_studio_infrastructure" {
       "Approve Terraform changes in dependency updates",
       "Plan Terraform infrastructure layer",
       "Run pre-commit hooks",
+      "Smoke-test the dev container",
       "Validate Terraform",
     ]
     # The apply plans again after merge. A pull request behind develop was
