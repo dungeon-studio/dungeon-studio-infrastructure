@@ -9,6 +9,9 @@ module "genshin_dungeon_studio" {
 
   required_status_checks = {
     contexts = [
+      # Skipped unless a dependency update changes resources. GitHub counts a
+      # skipped check as passed.
+      "Approve Terraform changes in dependency updates",
       "Audit workflows",
       "Build and test workspace",
       "Check pull request title",
@@ -63,6 +66,8 @@ module "genshin_dungeon_studio" {
       deployment_branches = ["main"]
       reviewers           = ["alunduil"]
     }
+    # The approval job in ci.yml waits for a reviewer here.
+    terraform-plan-changes = local.terraform_plan_approval
   }
 
   legacy = {
