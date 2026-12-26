@@ -17,6 +17,7 @@ locals {
     "actions/cache@*",
     "alunduil/renovate-config/.github/workflows/request-renovate-run.yml@*",
     "amannn/action-semantic-pull-request@*",
+    "devcontainers/ci@*",
     "dorny/paths-filter@*",
     "jdx/mise-action@*",
     "lycheeverse/lychee-action@*",
