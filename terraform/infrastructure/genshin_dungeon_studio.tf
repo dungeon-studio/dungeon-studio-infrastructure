@@ -9,6 +9,9 @@ module "genshin_dungeon_studio" {
 
   required_status_checks = {
     contexts = [
+      # Runs only when a dependency update changes resources. GitHub reports
+      # a skipped job as passed, so other pull requests can still merge.
+      "Approve Terraform changes in dependency updates",
       "Audit workflows",
       "Build and test workspace",
       "Check pull request title",
@@ -62,6 +65,12 @@ module "genshin_dungeon_studio" {
     prod = {
       deployment_branches = ["main"]
       reviewers           = ["alunduil"]
+    }
+    # The approval job in ci.yml waits for a reviewer here. Any ref can use
+    # this environment because it holds no secrets.
+    terraform-plan-changes = {
+      reviewers         = ["alunduil"]
+      can_admins_bypass = false
     }
   }
 
