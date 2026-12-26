@@ -84,3 +84,43 @@ jobs:
             terraform -chdir="${layer}" init -backend=false -input=false
             terraform -chdir="${layer}" validate
           done
+
+  dev-container:
+    name: Smoke-test the dev container
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # A required check that a paths filter skips never reports, so the job
+      # always runs and only its last step is conditional. HEAD^1 is the base
+      # branch on a pull request and the previous commit on a push. A failed
+      # diff counts as a change.
+      - name: Detect dev container changes
+        id: diff
+        run: |
+          inputs=(
+            .devcontainer
+            .github/workflows/ci.yml
+            .pre-commit-config.yaml
+            mise.lock
+            mise.toml
+            scripts/smoke-test-dev-container.sh
+          )
+          if git diff --quiet HEAD^1 HEAD -- "${inputs[@]}"; then
+            echo "::notice::Skipped the build: no dev container inputs changed."
+          else
+            echo "changed=true" >>"${GITHUB_OUTPUT}"
+          fi
+
+      - name: Smoke-test the dev container
+        if: steps.diff.outputs.changed == 'true'
+        uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          push: never
+          runCmd: scripts/smoke-test-dev-container.sh
