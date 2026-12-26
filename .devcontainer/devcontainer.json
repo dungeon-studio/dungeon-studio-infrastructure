@@ -15,7 +15,6 @@
     // Keeps .claude.json inside the volume, so it survives a rebuild.
     "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
   },
-  "remoteUser": "vscode",
   "remoteEnv": {
     "PATH": "/home/vscode/.local/share/mise/shims:${containerEnv:PATH}",
     "CLAUDE_CODE_OAUTH_TOKEN": "${localEnv:CLAUDE_CODE_OAUTH_TOKEN}"
