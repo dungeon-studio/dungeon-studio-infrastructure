@@ -66,12 +66,8 @@ module "genshin_dungeon_studio" {
       deployment_branches = ["main"]
       reviewers           = ["alunduil"]
     }
-    # The approval job in ci.yml waits for a reviewer here. Any ref can use
-    # this environment because it holds no secrets.
-    terraform-plan-changes = {
-      reviewers         = ["alunduil"]
-      can_admins_bypass = false
-    }
+    # The approval job in ci.yml waits for a reviewer here.
+    terraform-plan-changes = local.terraform_plan_approval
   }
 
   legacy = {

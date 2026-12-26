@@ -31,13 +31,9 @@ module "dungeon_studio_infrastructure" {
   require_code_owner_review = true
   renovate_automerge        = true
 
-  # The approval job in pull-request.yml waits for a reviewer here. Any ref can
-  # use this environment because it holds no secrets.
+  # The approval job in pull-request.yml waits for a reviewer here.
   environments = {
-    terraform-plan-changes = {
-      reviewers         = ["alunduil"]
-      can_admins_bypass = false
-    }
+    terraform-plan-changes = local.terraform_plan_approval
   }
 
   org_allowed_action_patterns = local.org_allowed_action_patterns
