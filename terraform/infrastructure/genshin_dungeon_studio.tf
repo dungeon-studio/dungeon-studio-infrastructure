@@ -9,8 +9,8 @@ module "genshin_dungeon_studio" {
 
   required_status_checks = {
     contexts = [
-      # Runs only when a dependency update changes resources. GitHub reports
-      # a skipped job as passed, so other pull requests can still merge.
+      # Skipped unless a dependency update changes resources. GitHub counts a
+      # skipped check as passed.
       "Approve Terraform changes in dependency updates",
       "Audit workflows",
       "Build and test workspace",
