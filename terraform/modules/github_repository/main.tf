@@ -370,7 +370,7 @@ resource "github_repository_ruleset" "immutable_tags" {
 # Declared so enabling it in the UI drifts back off.
 resource "github_repository_dependabot_security_updates" "this" {
   repository = github_repository.this.name
-  enabled    = var.legacy.dependabot_security_updates
+  enabled    = false
 }
 
 # Applies only to jobs without a permissions: block.
@@ -390,7 +390,7 @@ resource "github_actions_repository_permissions" "this" {
   allowed_actions_config {
     github_owned_allowed = true
     verified_allowed     = true
-    patterns_allowed     = coalesce(var.legacy.allowed_action_patterns, var.org_allowed_action_patterns)
+    patterns_allowed     = var.org_allowed_action_patterns
   }
 }
 
