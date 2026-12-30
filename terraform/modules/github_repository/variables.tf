@@ -152,9 +152,7 @@ variable "environments" {
 
 variable "legacy" {
   type = object({
-    squash_only                 = optional(bool, false)
-    allowed_action_patterns     = optional(list(string))
-    dependabot_security_updates = optional(bool, false)
+    squash_only = optional(bool, false)
   })
   default     = {}
   nullable    = false
@@ -164,12 +162,5 @@ variable "legacy" {
 
     squash_only: squash merges and no main branch, in place of Git flow's
     merge commits and protected main and release/**.
-
-    allowed_action_patterns: owner/repo@* patterns for a repository
-    allowlist inside the org's, in place of org_allowed_action_patterns.
-    GitHub-owned and verified-creator actions stay allowed.
-
-    dependabot_security_updates: Dependabot opens security fix pull
-    requests.
   EOT
 }
