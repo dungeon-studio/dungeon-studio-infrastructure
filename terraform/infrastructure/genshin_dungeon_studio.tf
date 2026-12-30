@@ -71,8 +71,7 @@ module "genshin_dungeon_studio" {
   }
 
   legacy = {
-    squash_only                 = true
-    dependabot_security_updates = true
+    squash_only = true
   }
 }
 
