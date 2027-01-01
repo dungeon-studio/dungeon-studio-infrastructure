@@ -193,7 +193,7 @@ resource "github_repository_ruleset" "review" {
 }
 
 locals {
-  # Each repository that releases runs a job by this name, because
+  # Each repository with releases = true runs a job by this name, because
   # rulesets on GitHub Free cannot restrict a pull request's source branch.
   # It fails a pull request into main from anything but release/* or
   # hotfix/*.
