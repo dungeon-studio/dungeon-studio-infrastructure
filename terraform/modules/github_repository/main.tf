@@ -9,9 +9,9 @@ locals {
   # whichever branch became the default.
   develop_refs = ["refs/heads/${local.develop_branch}"]
 
-  # A squashed release shares no ancestry with develop, so the next release
-  # re-presents its changes as conflicts. Release branches become main, so
-  # they take main's protections.
+  # Merge commits only: a squashed release shares no ancestry with develop,
+  # so the next release re-presents its changes as conflicts. Release
+  # branches become main, so they take main's protections.
   flow = {
     branches      = var.releases ? [local.main_branch] : []
     merge_methods = ["merge"]

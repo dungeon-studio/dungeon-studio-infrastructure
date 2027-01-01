@@ -44,7 +44,11 @@ module "genshin_dungeon_studio" {
   require_code_owner_review = true
   renovate_automerge        = true
   has_discussions           = true
-  releases                  = false
+
+  # genshin has no main branch, so the module creates none and protects
+  # neither main nor release/**. The staging and prod environments below
+  # deploy from those branches once they exist.
+  releases = false
 
   org_allowed_action_patterns = local.org_allowed_action_patterns
 

@@ -101,8 +101,8 @@ variable "releases" {
   description = <<-EOT
     The repository releases from main and release/**, which then take
     develop's rulesets plus "Check Git flow source branch". Set false
-    for a repository that releases nothing: it gets no main branch, and
-    release/** stay unprotected.
+    for a repository that doesn't release from main: it gets no main
+    branch, and release/** stay unprotected.
   EOT
 }
 
