@@ -9,10 +9,11 @@ locals {
   # whichever branch became the default.
   develop_refs = ["refs/heads/${local.develop_branch}"]
 
-  # Merge commits only: a squashed release shares no ancestry with develop,
-  # so the next release re-presents the squashed changes as conflicts.
-  # develop's merge methods also bind its back-merges from release/* and
-  # hotfix/*. Release branches become main, so they take main's protections.
+  # Git flow merges every edge with a merge commit, so no repository allows
+  # another method. A squashed release shares no ancestry with develop, so
+  # the next release shows the squashed changes again as conflicts. The
+  # same holds for back-merges from release/* and hotfix/* into develop.
+  # Release branches become main, so they take main's protections.
   flow = {
     branches      = var.releases ? [local.main_branch] : []
     merge_methods = ["merge"]

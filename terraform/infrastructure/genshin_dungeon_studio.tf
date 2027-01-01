@@ -45,7 +45,7 @@ module "genshin_dungeon_studio" {
   renovate_automerge        = true
   has_discussions           = true
 
-  # genshin has no main or release/* branches, so it sets releases = false:
+  # genshin has no main or release branches, so it sets releases = false:
   # the module creates no main and protects neither main nor release/**.
   # The staging and prod environments below name branches that don't exist.
   releases = false
