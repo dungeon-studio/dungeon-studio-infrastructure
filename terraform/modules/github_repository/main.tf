@@ -10,8 +10,9 @@ locals {
   develop_refs = ["refs/heads/${local.develop_branch}"]
 
   # Merge commits only: a squashed release shares no ancestry with develop,
-  # so the next release re-presents its changes as conflicts. Release
-  # branches become main, so they take main's protections.
+  # so the next release re-presents the squashed changes as conflicts.
+  # develop's merge methods also bind its back-merges from release/* and
+  # hotfix/*. Release branches become main, so they take main's protections.
   flow = {
     branches      = var.releases ? [local.main_branch] : []
     merge_methods = ["merge"]
