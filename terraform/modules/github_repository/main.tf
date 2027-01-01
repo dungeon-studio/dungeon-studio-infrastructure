@@ -9,10 +9,11 @@ locals {
   # whichever branch became the default.
   develop_refs = ["refs/heads/${local.develop_branch}"]
 
-  # Git flow merges every edge with a merge commit, so no repository allows
-  # another method. A squashed release shares no ancestry with develop, so
-  # the next release shows the squashed changes again as conflicts. The
-  # same holds for back-merges from release/* and hotfix/* into develop.
+  # Git flow joins every branch to its target with a merge commit, so no
+  # repository allows another method. A squashed release shares no
+  # ancestry with develop, so the next release shows the squashed changes
+  # again as conflicts. Squashed back-merges from release/* and hotfix/*
+  # into develop cause the same conflicts.
   # Release branches become main, so they take main's protections.
   flow = {
     branches      = var.releases ? [local.main_branch] : []
@@ -192,9 +193,10 @@ resource "github_repository_ruleset" "review" {
 }
 
 locals {
-  # Each Git flow repository runs a job by this name, because rulesets on
-  # GitHub Free cannot restrict a pull request's source branch. It fails a
-  # pull request into main from anything but release/* or hotfix/*.
+  # Each repository that releases runs a job by this name, because
+  # rulesets on GitHub Free cannot restrict a pull request's source branch.
+  # It fails a pull request into main from anything but release/* or
+  # hotfix/*.
   git_flow_source_check = "Check Git flow source branch"
 
   ci_results_check = "Check CI results"
