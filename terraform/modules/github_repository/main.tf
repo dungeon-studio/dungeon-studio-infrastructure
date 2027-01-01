@@ -9,26 +9,19 @@ locals {
   # whichever branch became the default.
   develop_refs = ["refs/heads/${local.develop_branch}"]
 
-  # A squashed release shares no ancestry with develop, so the next release
-  # re-presents its changes as conflicts. Release branches become main, so
-  # they take main's protections.
-  flow = var.legacy.squash_only ? {
-    branches       = []
-    merge_methods  = ["squash"]
-    linear_history = true
-    release_refs   = []
-    } : {
-    branches       = var.releases ? [local.main_branch] : []
-    merge_methods  = ["merge"]
-    linear_history = false
-    release_refs   = var.releases ? ["refs/heads/${local.main_branch}", "refs/heads/release/**"] : []
+  # Git flow joins every branch to its target with a merge commit, so no
+  # repository allows another method. A squashed release shares no
+  # ancestry with develop, so the next release shows the squashed changes
+  # again as conflicts. Squashed back-merges from release/* and hotfix/*
+  # into develop cause the same conflicts.
+  # Release branches become main, so they take main's protections.
+  flow = {
+    branches      = var.releases ? [local.main_branch] : []
+    merge_methods = ["merge"]
+    release_refs  = var.releases ? ["refs/heads/${local.main_branch}", "refs/heads/release/**"] : []
   }
 
   protected_refs = concat(local.develop_refs, local.flow.release_refs)
-
-  # Null squash commit settings plan the defaults GitHub keeps when squash
-  # merges are off, because the provider sends them only when they're on.
-  squash_merges = contains(local.flow.merge_methods, "squash")
 
   # Null rather than false, so an imported repository plans no change.
   terraform_created = var.terraform_created ? true : null
@@ -50,22 +43,20 @@ resource "github_repository" "this" {
   topics       = var.topics
   auto_init    = local.terraform_created
 
-  visibility                  = "public"
-  has_issues                  = true
-  has_projects                = false
-  has_wiki                    = false
-  has_discussions             = var.has_discussions
-  allow_merge_commit          = contains(local.flow.merge_methods, "merge")
-  allow_squash_merge          = local.squash_merges
-  allow_rebase_merge          = false
-  allow_auto_merge            = false
-  allow_update_branch         = true
-  squash_merge_commit_title   = local.squash_merges ? "PR_TITLE" : null
-  squash_merge_commit_message = local.squash_merges ? "PR_BODY" : null
-  merge_commit_title          = "MERGE_MESSAGE"
-  merge_commit_message        = "PR_TITLE"
-  delete_branch_on_merge      = true
-  archive_on_destroy          = true
+  visibility             = "public"
+  has_issues             = true
+  has_projects           = false
+  has_wiki               = false
+  has_discussions        = var.has_discussions
+  allow_merge_commit     = true
+  allow_squash_merge     = false
+  allow_rebase_merge     = false
+  allow_auto_merge       = false
+  allow_update_branch    = true
+  merge_commit_title     = "MERGE_MESSAGE"
+  merge_commit_message   = "PR_TITLE"
+  delete_branch_on_merge = true
+  archive_on_destroy     = true
 }
 
 resource "github_branch_default" "this" {
@@ -160,7 +151,7 @@ resource "github_repository_ruleset" "default" {
   rules {
     deletion                = true
     non_fast_forward        = true
-    required_linear_history = local.flow.linear_history
+    required_linear_history = false
   }
 }
 
@@ -202,9 +193,10 @@ resource "github_repository_ruleset" "review" {
 }
 
 locals {
-  # Each Git flow repository runs a job by this name, because rulesets on
-  # GitHub Free cannot restrict a pull request's source branch. It fails a
-  # pull request into main from anything but release/* or hotfix/*.
+  # Each repository with releases = true runs a job by this name, because
+  # rulesets on GitHub Free cannot restrict a pull request's source branch.
+  # It fails a pull request into main from anything but release/* or
+  # hotfix/*.
   git_flow_source_check = "Check Git flow source branch"
 
   ci_results_check = "Check CI results"

@@ -45,6 +45,11 @@ module "genshin_dungeon_studio" {
   renovate_automerge        = true
   has_discussions           = true
 
+  # genshin has no main or release branches, so it sets releases = false:
+  # the module creates no main and protects neither main nor release/**.
+  # The staging and prod environments below name branches that don't exist.
+  releases = false
+
   org_allowed_action_patterns = local.org_allowed_action_patterns
 
   # The copilot environment stays undeclared: GitHub manages it for the
@@ -68,10 +73,6 @@ module "genshin_dungeon_studio" {
     }
     # The approval job in ci.yml waits for a reviewer here.
     terraform-plan-changes = local.terraform_plan_approval
-  }
-
-  legacy = {
-    squash_only = true
   }
 }
 

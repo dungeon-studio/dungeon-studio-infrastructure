@@ -47,7 +47,7 @@ def required_contexts(module_call: dict, module_locals: dict) -> set[str]:
     contexts = set(checks.get("contexts", []))
     if checks.get("ci_results_check", False):
         contexts.add(module_locals["ci_results_check"])
-    if not module_call.get("legacy", {}).get("squash_only", False):
+    if module_call.get("releases", True):
         contexts.add(module_locals["git_flow_source_check"])
     return contexts
 
