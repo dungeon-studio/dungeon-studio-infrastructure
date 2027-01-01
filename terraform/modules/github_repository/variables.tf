@@ -102,8 +102,7 @@ variable "releases" {
     The repository releases from main and release/**, which then take
     develop's rulesets plus "Check Git flow source branch". Set false
     for a repository that releases nothing: it gets no main branch, and
-    release/** stay unprotected. legacy.squash_only has no main branch
-    either way.
+    release/** stay unprotected.
   EOT
 }
 
@@ -147,20 +146,5 @@ variable "environments" {
 
     can_admins_bypass lets repository admins skip the environment's
     protections, reviewers included.
-  EOT
-}
-
-variable "legacy" {
-  type = object({
-    squash_only = optional(bool, false)
-  })
-  default     = {}
-  nullable    = false
-  description = <<-EOT
-    Pre-Terraform settings a repository keeps in place of org defaults.
-    Omit it once the repository adopts them all.
-
-    squash_only: squash merges and no main branch, in place of Git flow's
-    merge commits and protected main and release/**.
   EOT
 }

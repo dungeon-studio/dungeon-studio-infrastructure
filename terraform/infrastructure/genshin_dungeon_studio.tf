@@ -44,6 +44,7 @@ module "genshin_dungeon_studio" {
   require_code_owner_review = true
   renovate_automerge        = true
   has_discussions           = true
+  releases                  = false
 
   org_allowed_action_patterns = local.org_allowed_action_patterns
 
@@ -68,10 +69,6 @@ module "genshin_dungeon_studio" {
     }
     # The approval job in ci.yml waits for a reviewer here.
     terraform-plan-changes = local.terraform_plan_approval
-  }
-
-  legacy = {
-    squash_only = true
   }
 }
 
