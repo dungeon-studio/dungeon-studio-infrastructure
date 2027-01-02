@@ -59,9 +59,10 @@ resource "github_repository" "this" {
   archive_on_destroy     = true
 
   lifecycle {
-    # The provider writes squash commit settings only while squash merge is
-    # on, so a repository imported with custom values would otherwise show a
-    # diff on every plan.
+    # The provider reads squash commit settings on every refresh but writes
+    # them only while allow_squash_merge is true, so a repository imported
+    # with custom values would otherwise show a diff on every plan. The
+    # settings have no effect while squash merge is off.
     ignore_changes = [squash_merge_commit_title, squash_merge_commit_message]
   }
 }
